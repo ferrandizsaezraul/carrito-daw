@@ -137,37 +137,75 @@ export class ProductoRebajado extends Producto {
 export class Carrito {
   #lineas = [];
   #buscarLinea(sku) {
-    // TODO 4A: find sobre #lineas, comparando producto.sku.
+    // TODO 4A
+    return this.#lineas.find((linea) => linea.producto.sku === sku);
   }
   agregar(producto, cantidad = 1) {
-    // TODO 4B: validar instanceof Producto y cantidad positiva.
-    // TODO 4C: sumar cantidad existente, comprobar stock TOTAL, actualizar o push.
+    // TODO 4B
+    if (!(producto instanceof Producto)) {
+      throw new ErrorValidacion("producto", "Solo se pueden añadir productos");
+    }
+    exigirEnteroPositivo("cantidad", cantidad);
+    // TODO 4C
+    const linea = this.#buscarLinea(producto.sku);
+    const total = (linea ? linea.cantidad : 0) + cantidad;
+    if (!producto.hayStock(total)) {
+      throw new ErrorValidacion("stock", `No hay stock suficiente de ${producto.nombre}`);
+    }
+    if (linea) {
+      linea.cantidad = total;
+    } else {
+      this.#lineas.push({ producto, cantidad });
+    }
   }
   quitar(sku) {
-    // TODO 4D: findIndex y splice; si no existe, ErrorValidacion('sku', mensaje).
+    // TODO 4D
+    const indice = this.#lineas.findIndex((linea) => linea.producto.sku === sku);
+    if (indice === -1) {
+      throw new ErrorValidacion("sku", `El producto ${sku} no está en el carrito`);
+    }
+    this.#lineas.splice(indice, 1);
   }
   vaciar() {
-    // TODO 4E: dejar #lineas vacío.
+    // TODO 4E
+    this.#lineas = [];
   }
   get lineas() {
-    // TODO 4F: copia del array Y de cada registro {producto, cantidad}.
-    return [];
+    // TODO 4F
+    return this.#lineas.map(({ producto, cantidad }) => ({ producto, cantidad }));
   }
   get unidades() {
-    // TODO 4G: reduce sumando cantidades.
-    return 0;
+    // TODO 4G
+    return this.#lineas.reduce((suma, linea) => suma + linea.cantidad, 0);
   }
   get total() {
-    // TODO 4H: reduce con producto.precioConIVA() * cantidad y redondear.
-    return 0;
+    // TODO 4H
+    return redondear(this.#lineas.reduce(
+      (suma, { producto, cantidad }) => suma + producto.precioConIVA() * cantidad, 0));
   }
   resumen() {
-    // TODO 4I: si vacío '(carrito vacío)'; si no, líneas y TOTAL.
-    return '(carrito vacío)';
+    // TODO 4I
+    if (this.#lineas.length === 0) return "(carrito vacío)";
+    const texto = this.#lineas.map(({ producto, cantidad }) => `${cantidad} × ${producto.resumen()}`);
+    return [...texto, `TOTAL: ${formatearMoneda(this.total)}`].join("\n");
   }
   confirmarCompra() {
-    // TODO 4J: si vacío, error; PASADA 1 comprobar todas las líneas.
-    // TODO 4K: guardar {unidades,total}; PASADA 2 retirar; vaciar y devolver resumen.
+    // TODO 4J
+    if (this.#lineas.length === 0) {
+      throw new ErrorValidacion("carrito", "El carrito está vacío");
+    }
+    this.#lineas.forEach(({ producto, cantidad }) => {
+      if (!producto.hayStock(cantidad)) {
+        throw new ErrorValidacion("stock", `Ya no queda stock suficiente de ${producto.nombre}`);
+      }
+    });
+    // TODO 4K
+    const resultado = { unidades: this.unidades, total: this.total };
+    this.#lineas.forEach(({ producto, cantidad }) => {
+      producto.retirar(cantidad);
+    });
+    this.vaciar();
+    return resultado;
   }
 }
 
