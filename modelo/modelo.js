@@ -110,17 +110,26 @@ export class ProductoRebajado extends Producto {
   #descuento;
   constructor(datos) {
     super(datos);
-    // TODO 3A: validar descuento > 0 y <= CONFIG.descuentoMaximo, finito; guardar #descuento.
+    // TODO 3A
+    const { descuento } = datos;
+    if (typeof descuento !== "number" || !Number.isFinite(descuento) ||
+        descuento <= 0 || descuento > CONFIG.descuentoMaximo) {
+      throw new ErrorValidacion("descuento", `El descuento debe ser mayor que 0 y como máximo ${CONFIG.descuentoMaximo}`);
+    }
+    this.#descuento = descuento;
   }
   get descuento() { return this.#descuento; }
   precioConIVA() {
-    // TODO 3B: redondear(super.precioConIVA() * (1 - this.#descuento)).
+    // TODO 3B
+    return redondear(super.precioConIVA() * (1 - this.#descuento));
   }
   resumen() {
-    // TODO 3C: ampliar super.resumen() con [-15 %] (según descuento).
+    // TODO 3C
+    return `${super.resumen()} [-${Math.round(this.#descuento * 100)} %]`;
   }
   toJSON() {
-    // TODO 3D: devolver {...super.toJSON(), descuento: this.#descuento}.
+    // TODO 3D
+    return { ...super.toJSON(), descuento: this.#descuento };
   }
 }
 
