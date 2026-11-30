@@ -49,36 +49,59 @@ export class Producto {
   #sku; #nombre; #precio; #stock;
   constructor({ sku, nombre, precio, stock = 0 }) {
     // TODO 2A: comprobar PATRON_SKU.test(sku) y guardar #sku.
+    if (typeof sku !== "string" || !PATRON_SKU.test(sku)) {
+      throw new ErrorValidacion("sku", "El SKU debe tener el formato AAA-0000");
+    }
+    this.#sku = sku;
     // TODO 2B: asignar this.nombre y this.precio para pasar por los setters.
+    this.nombre = nombre;
+    this.precio = precio;
     // TODO 2C: validar stock y guardar #stock.
+    exigirEnteroNoNegativo("stock", stock);
+    this.#stock = stock;
   }
   get sku() { return this.#sku; }
   get nombre() { return this.#nombre; }
   set nombre(valor) {
-    // TODO 2D: validar con exigirTexto y guardar valor.trim().
+    // TODO 2D
+    exigirTexto("nombre", valor);
+    this.#nombre = valor.trim();
   }
   get precio() { return this.#precio; }
   set precio(valor) {
-    // TODO 2E: validar ANTES de guardar.
+    // TODO 2E
+    exigirNumeroNoNegativo("precio", valor);
+    this.#precio = valor;
   }
   get stock() { return this.#stock; }
   hayStock(cantidad = 1) {
-    // TODO 2F: devolver booleano comparando cantidad y #stock.
+    // TODO 2F
+    return cantidad <= this.#stock;
   }
   reponer(cantidad) {
-    // TODO 2G: validar entero positivo y aumentar #stock.
+    // TODO 2G
+    exigirEnteroPositivo("cantidad", cantidad);
+    this.#stock += cantidad;
   }
   retirar(cantidad) {
-    // TODO 2H: validar; si no hay stock, ErrorValidacion('stock', mensaje); si hay, restar.
+    // TODO 2H
+    exigirEnteroPositivo("cantidad", cantidad);
+    if (!this.hayStock(cantidad)) {
+      throw new ErrorValidacion("stock", `No hay stock suficiente de ${this.#nombre}`);
+    }
+    this.#stock -= cantidad;
   }
   precioConIVA() {
-    // TODO 2I: redondear(precio * (1 + CONFIG.iva)).
+    // TODO 2I
+    return redondear(this.#precio * (1 + CONFIG.iva));
   }
   resumen() {
-    // TODO 2J: devolver texto con nombre, sku y formatearMoneda(this.precioConIVA()).
+    // TODO 2J
+    return `${this.#nombre} (${this.#sku}) · ${formatearMoneda(this.precioConIVA())}`;
   }
   toJSON() {
-    // TODO 2K: devolver objeto literal con sku, nombre, precio y stock.
+    // TODO 2K
+    return { sku: this.#sku, nombre: this.#nombre, precio: this.#precio, stock: this.#stock };
   }
 }
 
