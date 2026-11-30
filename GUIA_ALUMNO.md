@@ -52,10 +52,15 @@ Completar **solo `modelo/modelo.js`** para que las pruebas del modelo pasen. La 
 | Tras Carrito | | |
 | Final | | |
 
-## Cierre (responde en 2–3 líneas)
-1. ¿Por qué un Carrito *tiene* productos pero no *es* un producto?
-2. ¿Por qué validar stock en `agregar` no basta para `confirmarCompra`?
-3. ¿Por qué un error de datos se registra, pero un bug debe propagarse?
+## Cierre
+1. **¿Por qué un Carrito *tiene* productos pero no *es* un producto?**
+   Un carrito no tiene SKU, ni precio propio, ni stock: lo que hace es guardar una lista de productos con su cantidad. Por eso no hereda de Producto (no usa `extends`), sino que guarda los productos dentro, en `#lineas`. Es una relación de composición ("tiene un"), no de herencia ("es un").
+
+2. **¿Por qué validar stock en `agregar` no basta para `confirmarCompra`?**
+   Entre que añado algo al carrito y confirmo la compra, otro carrito puede comprar ese mismo producto y dejarlo sin stock. Por eso hay que volver a comprobar todas las líneas al confirmar, y no descontar nada hasta saber que todas tienen stock. Así la compra se hace entera o no se hace.
+
+3. **¿Por qué un error de datos se registra, pero un bug debe propagarse?**
+   Un error de datos (un precio negativo, un SKU mal escrito) es algo esperado: se apunta en `rechazados` y se sigue con el resto de registros. Un bug es un fallo del propio programa. Si lo escondiéramos en el `catch`, nadie se enteraría y no se podría arreglar, por eso se vuelve a lanzar con `throw error`.
 
 ## Ampliación para casa
 Experimenta con `demo.js`, `this` y callbacks; explica `toJSON`; añade una prueba nueva. **No es obligatorio para completar los 90 minutos.**
