@@ -211,16 +211,41 @@ export class Carrito {
 
 // PASO 5 · Datos API
 export function crearProducto(registroApi) {
-  // TODO 5A: validar que sea objeto no null.
-  // TODO 5B: mapear name->nombre, price->precio, discount->descuento.
-  // TODO 5C: devolver Producto o ProductoRebajado según exista discount.
+  // TODO 5A
+  if (typeof registroApi !== "object" || registroApi === null) {
+    throw new ErrorValidacion("registro", "El registro no es un objeto");
+  }
+  // TODO 5B
+  const { sku, name, price, stock, discount } = registroApi;
+  const datos = { sku, nombre: name, precio: price, stock };
+  // TODO 5C
+  if (discount !== undefined) {
+    return new ProductoRebajado({ ...datos, descuento: discount });
+  }
+  return new Producto(datos);
 }
 export function construirCatalogo(registrosApi) {
   const validos = [];
   const rechazados = [];
   const skusVistos = new Set();
-  // TODO 5D: recorrer con forEach((registro, indice) => {...}).
-  // TODO 5E: try/catch DENTRO; crearProducto, detectar duplicados, guardar válido.
-  // TODO 5F: si ErrorValidacion, push {indice, sku, motivo}; si otro error, throw error.
+  // TODO 5D
+  registrosApi.forEach((registro, indice) => {
+    // TODO 5E
+    try {
+      const producto = crearProducto(registro);
+      if (skusVistos.has(producto.sku)) {
+        throw new ErrorValidacion("sku", `SKU duplicado: ${producto.sku}`);
+      }
+      skusVistos.add(producto.sku);
+      validos.push(producto);
+    } catch (error) {
+      // TODO 5F
+      if (error instanceof ErrorValidacion) {
+        rechazados.push({ indice, sku: registro ? registro.sku : "(sin sku)", motivo: error.message });
+      } else {
+        throw error;
+      }
+    }
+  });
   return { validos, rechazados };
 }
